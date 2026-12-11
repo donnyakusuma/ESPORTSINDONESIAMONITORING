@@ -10,8 +10,9 @@
 import { harmonisasi, KAMUS, type Aktivitas, type Catatan, type EntriKamus, type Field } from "./lib/harmonizer.mjs";
 import { hitungIndeks, type HasilIbms, type HasilIbms7, type HasilIkb } from "./lib/indeks-esports.mjs";
 import { PARAM_HARMONI, PARAM_IND } from "./lib/parameterApp.js";
+import { terapkanPitaKontekstual, type HasilIkbApp } from "./lib/pitaKontekstual.js";
 
-export type { HasilIbms, HasilIbms7, HasilIkb };
+export type { HasilIbms, HasilIbms7, HasilIkb, HasilIkbApp };
 
 export type Vendor = "whoop" | "garmin";
 export const NAMA_VENDOR: Record<Vendor, string> = { whoop: "WHOOP", garmin: "Garmin" };
@@ -27,7 +28,7 @@ export interface HariTampil {
   tanggal: string;
   catatan: Partial<Record<Vendor, Catatan>>;
   /** Indeks Kesiapan Bermain hari itu (yang berstatus "ok" didahulukan; sumber perangkat tidak ditampilkan). */
-  ikb: HasilIkb | null;
+  ikb: HasilIkbApp | null;
   aktivitas: Aktivitas[];
   rinciGarmin: RinciGarmin | null;
 }
@@ -206,7 +207,8 @@ export function susunAtlet(masukan: {
     h.aktivitas.push(...c.aktivitas);
   }
   for (const g of gs) ambil(g.tanggal).rinciGarmin = rinciGarmin(g.baris);
-  for (const k of indeks.ikb) {
+  // Pita IKB memakai aturan riwayat atlet sendiri (turun tajam, dua hari rendah); lihat lib/pitaKontekstual.ts.
+  for (const k of terapkanPitaKontekstual(indeks.ikb)) {
     const h = peta.get(k.tanggal);
     if (h && (!h.ikb || (h.ikb.status !== "ok" && k.status === "ok"))) h.ikb = k;
   }

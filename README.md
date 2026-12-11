@@ -107,6 +107,12 @@ panggilan membawa `Actor` dan mengembalikan `{ ok: true, data }` atau
 - **Satu Atlet = satu pengguna:** `athleteId` dipakai juga sebagai `userId`.
 - **Wali** bukan anggota Tim, jadi `setujuiSebagaiWali` dipanggil dengan
   `guardianUserId`, bukan `Actor`.
+- **Pita IKB untuk Timnas Esport (IESF WEC 2026)**: Normal ≥ 42, Perhatian 35–41,9, Rendah < 35
+  ([web/src/lib/parameterApp.ts](web/src/lib/parameterApp.ts)), ditambah dua aturan riwayat di
+  [web/src/lib/pitaKontekstual.ts](web/src/lib/pitaKontekstual.ts): turun ≥ 10 poin dari rata-rata 7 hari
+  sebelumnya menjadi Perhatian, dua hari berturut-turut < 40 menjadi Rendah. Pada data WHOOP di repo
+  (4 atlet, 1.181 hari) ambang lama 45/35 memberi 25,5% hari Perhatian; aturan baru sekitar 12% Perhatian
+  dan 5% Rendah. Ditinjau ulang setelah log sesi (komponen Beban) mulai masuk.
 - **SD minimum per komponen** (Wellness 5, Tidur 1, Beban 50 AU) adalah nilai
   awal pilihan saya, bukan dari PRD; perlu dievaluasi saat pilot.
 
