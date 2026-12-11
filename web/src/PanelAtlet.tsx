@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { adaData, kategori, KAMUS_PER_KODE, nilai, pertama, type HariTampil, type HasilSusun } from "./dataAtlet.js";
 import { PARAM_HARMONI, PARAM_IND } from "./lib/parameterApp.js";
+import { ATURAN_PITA, teksAlasanPita } from "./lib/pitaKontekstual.js";
 
 /**
  * Tampilan atlet bergaya aplikasi WHOOP. Bentuknya SELALU sama, dari perangkat mana pun datanya:
@@ -574,6 +575,12 @@ export function PanelAtlet({ hasil }: { hasil: HasilSusun }) {
                   <small className="wh-label">
                     {PITA_IKB[ikb.pita ?? "normal"]!.arti} · {ikb.n_komponen} dari {Object.keys(PARAM_IND.BOBOT).length} komponen
                   </small>
+                  {teksAlasanPita(ikb) && (
+                    <>
+                      <br />
+                      <small className="wh-label">{teksAlasanPita(ikb)}</small>
+                    </>
+                  )}
                 </span>
               </div>
               <div className="table-wrap wh-tabel-ikb">
@@ -649,6 +656,8 @@ export function PanelAtlet({ hasil }: { hasil: HasilSusun }) {
               </li>
               <li>
                 Pita: ≥ {PARAM_IND.PITA_NORMAL} <b>Normal</b>; {PARAM_IND.PITA_PERHATIAN}–{PARAM_IND.PITA_NORMAL - 0.01} <b>Perhatian</b>; &lt; {PARAM_IND.PITA_PERHATIAN} <b>Rendah</b>.
+                Ditambah dua aturan riwayat: turun ≥ {ATURAN_PITA.TURUN_POIN} poin dari rata-rata {ATURAN_PITA.JENDELA_RATA} hari sebelumnya menjadi <b>Perhatian</b>;
+                dua hari berturut-turut di bawah {ATURAN_PITA.BATAS_BERTURUT} menjadi <b>Rendah</b>.
               </li>
               <li>Keteraturan = −|DTTT| ÷ SD(TTT {PARAM_IND.JENDELA_BASIS} hari): makin menyimpang jadwal tidurnya dari biasanya, makin rendah. Beban sesi kemarin memakai BSP kemarin terhadap sesi-sesi sebelumnya.</li>
             </ol>
@@ -778,7 +787,9 @@ export function PanelAtlet({ hasil }: { hasil: HasilSusun }) {
                   sub: String(sumbu(x).tgl),
                   segmen: k ? [{ nilai: k.nilai!, warna: PITA_IKB[k.pita ?? "normal"]!.warna }] : [],
                   teks: k ? angka(k.nilai!) : "–",
-                  tip: k ? [`IKB ${angka(k.nilai!, 1)} · ${PITA_IKB[k.pita ?? "normal"]!.label}`, `${k.n_komponen} komponen`] : ["Belum cukup data"],
+                  tip: k
+                    ? [`IKB ${angka(k.nilai!, 1)} · ${PITA_IKB[k.pita ?? "normal"]!.label}`, ...(teksAlasanPita(k) ? [teksAlasanPita(k)!] : []), `${k.n_komponen} komponen`]
+                    : ["Belum cukup data"],
                 };
               })}
             />
