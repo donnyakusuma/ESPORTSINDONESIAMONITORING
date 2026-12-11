@@ -3,7 +3,11 @@ import fs from "node:fs";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { GarminConnect } from "garmin-connect";
+import garminConnect from "garmin-connect";
+import type { GarminConnect as TGarminConnect } from "garmin-connect";
+// garmin-connect adalah paket CommonJS; Node ESM tidak bisa membaca ekspor bernamanya, jadi ambil lewat default.
+const { GarminConnect } = garminConnect;
+type GarminConnect = TGarminConnect;
 import type { Plugin } from "vite";
 import { jadwalkanSimpanData } from "../scripts/simpan-data-otomatis.mjs";
 
